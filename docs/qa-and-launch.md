@@ -86,6 +86,12 @@ Target 1 December 2026 if the build, content and integrations are ready and Hamm
 - The app's browser pane loads each Vimeo player in about 22 seconds and leaves it blank (the same player page loads in under a second from this machine), so its phone view cannot show library playback. Test phones against a production server on the local network instead.
 - Navigated About to Home in the client and confirmed the Brands title keeps its own size (51.2 px at 393 px wide). Checked the compact watch dialog, the contact panels' gold lines and the centred About cards at 390 × 844 px.
 
+## Duplicate film check, 1 December 2026
+
+- The client reported two identical films side by side in the library. Compared every film's Vimeo length, frame rate and video segment sizes: The Answer: Turning Thoughts Into Reality and the Focu-Tivity trailer are the same 103-second cut (17 segments, matching sizes), and the Ahmed Amwell reel is a 69-second cut of The Answer: Ahmed Amwell (the first ten segments match). Removed Turning Thoughts Into Reality and the Ahmed Amwell reel with their posters; the current site's Work page carries the same duplicate. Rio Tinto and Dr. Bill Dorfman share a 107-second length but are different films (107.633 s and 107.467 s, different footage).
+- Audited every page: no film repeats within a section. The library now lists 29 films. On a service page a More services card now avoids a frame whose film already plays in Related work (Corporate showed Facility Tour twice). The Work hero's poster ring still repeats twelve library films as posters by design.
+- `src/content/projects.ts` now fails the build if two projects share a Vimeo ID; uploads of the same cut under different IDs still need the length and footage check above.
+
 ## Performance evidence
 
 The local production previews used Chromium 153 and a 390 × 844 phone viewport at 2× device scale. Each run used a fresh browser context, disabled cache, 4× CPU throttling, 150 ms latency, 1.6 Mbps download and 0.75 Mbps upload. The table records the first-pass baseline from 26 November 2026.

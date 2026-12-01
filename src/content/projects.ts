@@ -212,22 +212,6 @@ const portfolio: ProjectRecord[] = [
     vimeoHash: "2f7fd7afde",
   },
   {
-    slug: "turning-thoughts-into-reality",
-    title: "The Answer: Turning Thoughts Into Reality",
-    category: "documentary",
-    summary: "A documentary short from The Answer.",
-    vimeoId: "1075036022",
-    vimeoHash: "417f274a07",
-  },
-  {
-    slug: "ahmed-amwell-reel",
-    title: "Ahmed Amwell",
-    category: "interview",
-    summary: "An interview-led creator highlight cut for social media.",
-    vimeoId: "1040283476",
-    vimeoHash: "b41229fddb",
-  },
-  {
     slug: "autolinx-voxy",
     title: "Autolinx: Voxy",
     category: "brand",
@@ -304,6 +288,14 @@ const projectsBySlug = new Map(
 );
 if (projectsBySlug.size !== projects.length) {
   throw new Error("Each portfolio entry needs a unique slug.");
+}
+// A film may appear only once. Two Vimeo uploads of the same cut were
+// removed on 1 December 2026 (Turning Thoughts Into Reality duplicated the
+// Focu-Tivity trailer; the Ahmed Amwell reel was a shorter cut of The Answer
+// episode). Uploads with different IDs cannot be caught here, so compare
+// length and footage before adding a film.
+if (new Set(projects.map(({ vimeoId }) => vimeoId)).size !== projects.length) {
+  throw new Error("Each portfolio film must use a different Vimeo video.");
 }
 
 export const featuredProject = projects[0];

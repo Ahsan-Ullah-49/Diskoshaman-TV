@@ -97,13 +97,18 @@ export const homeServices = publishedServices.map(
 
 export type HomeService = (typeof homeServices)[number];
 
-/** A service card: picture, name, short line and a Learn more prompt. */
+/**
+ * A service card: picture, name, short line and a Learn more prompt. The
+ * picture is the service's lead frame unless a page passes another one.
+ */
 function ServiceCard({
   service,
   sizes,
+  image = service.media.frames[0].src,
 }: {
   service: ServicePreview;
   sizes: string;
+  image?: string;
 }) {
   return (
     <Link
@@ -112,7 +117,7 @@ function ServiceCard({
       style={accentStyle(serviceAccents[service.slug])}
     >
       <span className={styles.cardMedia}>
-        <Image src={service.media.frames[0].src} alt="" fill sizes={sizes} />
+        <Image src={image} alt="" fill sizes={sizes} />
       </span>
       <span className={styles.cardCopy}>
         <span className={styles.cardLabel}>{service.label}</span>
@@ -218,6 +223,15 @@ export function ServicePage({ service }: { service: Service }) {
   const otherServices = publishedServices.filter(
     ({ slug }) => slug !== service.slug,
   );
+  const relatedFilms = relatedProjects(detail.related);
+  // A film appears once per page: a More services card skips any frame whose
+  // film already plays in Related work.
+  const playingPosters = new Set(relatedFilms.map(({ poster }) => poster));
+  const cardImage = (other: ServicePreview) =>
+    (
+      other.media.frames.find(({ src }) => !playingPosters.has(src)) ??
+      other.media.frames[0]
+    ).src;
 
   return (
     <div
@@ -295,7 +309,7 @@ export function ServicePage({ service }: { service: Service }) {
             </div>
             {/* Films play in their frames; captions name the format, not the title. */}
             <div className={styles.relatedFilms}>
-              <FilmGrid films={relatedProjects(detail.related)} captions row />
+              <FilmGrid films={relatedFilms} captions row />
             </div>
           </div>
         </section>
@@ -311,6 +325,7 @@ export function ServicePage({ service }: { service: Service }) {
               <li key={other.slug}>
                 <ServiceCard
                   service={other}
+                  image={cardImage(other)}
                   sizes="(min-width: 64rem) 22vw, (min-width: 40rem) 46vw, 92vw"
                 />
               </li>
